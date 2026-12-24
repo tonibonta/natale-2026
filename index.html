@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="it" class="intro">
+<head>
+<meta charset="utf-8">
+<title>Buon Natale, Bibi</title>
+<meta name="claude:search" content="Un biglietto d'auguri di Natale interattivo in 3D, in italiano. Una scritta in corsivo apre due porte rosse, poi si scorre in un viaggio cinematografico con slitta, renne, villaggio innevato, albero e foto, fino a una lettera da aprire con un tocco. Christmas greeting card website.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&display=swap">
+<style>
+:root{color-scheme:dark;--night:#141d42;--cream:#fff3e2;--red:#a5121f;--deep:#6d0a15;--gold:#f0c674;--ink:#3a1a16;--script:'Great Vibes','Snell Roundhand',cursive}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--night)}
+html.intro{overflow:hidden}
+body{margin:0;color:var(--cream);font:500 20px/1.45 'Cormorant Garamond',Georgia,serif;overflow-x:clip}
+h1,h2{font:400 clamp(44px,8vw,84px)/1.05 var(--script);margin:0;text-wrap:balance}
+p{margin:.5em 0 0;text-wrap:balance}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- 1. INTRO: porte rosse e scritta a mano -->
+<style>
+#intro{position:fixed;inset:0;z-index:20;perspective:1500px;overflow:hidden}
+.door{position:absolute;top:0;bottom:0;width:50.1%;background:linear-gradient(90deg,var(--deep),#b81826 55%,#9c101c);transition:transform 2.6s cubic-bezier(.6,.02,.25,1)}
+.door.l{left:0;transform-origin:0 50%}
+.door.r{right:0;transform-origin:100% 50%;background:linear-gradient(270deg,var(--deep),#b81826 55%,#9c101c)}
+.door svg{position:absolute;inset:0;width:100%;height:100%}
+.door::after{content:"";position:absolute;inset:18px;border:1.5px solid #f0c67488}
+.door.l::after{right:0;border-right:0}.door.r::after{left:0;border-left:0}
+.open .door.l{transform:rotateY(-108deg)}.open .door.r{transform:rotateY(108deg)}
+#scritta{position:absolute;inset:0;margin:auto;width:min(88vw,900px);height:auto;max-height:80%;overflow:visible;transition:opacity 1s,transform 1.6s ease-in}
+.open #scritta{opacity:0;transform:scale(1.25)}
+#pen{position:absolute;left:0;top:0;width:60px;height:60px;margin:-30px;border-radius:50%;background:radial-gradient(#fff,#ffe6a8 12%,#f0c67466 30%,#f0c67400 70%);opacity:0;pointer-events:none}
+</style>
+<div id="intro" role="img" aria-label="x Bibi, Buon Natale">
+  <div class="door l"><svg aria-hidden="true"><defs><pattern id="fl" width="96" height="96" patternUnits="userSpaceOnUse"><g stroke="#f0c674" stroke-opacity=".2" stroke-width="1.4" stroke-linecap="round" fill="none"><path id="fk" d="M24 8v32M10 16l28 16M38 16L10 32M20 11l4 4 4-4M20 37l4-4 4 4M11 21l5-2-1-5M37 27l-5 2 1 5M37 21l-5-2 1-5M11 27l5 2-1 5"/><use href="#fk" x="48" y="48"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#fl)"/></svg></div>
+  <div class="door r"><svg aria-hidden="true"><rect width="100%" height="100%" fill="url(#fl)"/></svg></div>
+  <svg id="scritta" aria-hidden="true"></svg>
+  <div id="pen"></div>
+</div>
+
+<!-- 2. SCENA 3D: resta ferma dietro, la cinepresa segue lo scorrimento -->
+<style>
+#scena{position:fixed;inset:0;width:100%;height:100%;display:block;background:linear-gradient(#141d42,#5b4685 55%,#e79a8e 78%,#8f9ccb 79%,#4a5795)}
+#velo{position:fixed;inset:0;pointer-events:none;background:linear-gradient(#0c1433b0,#0c143300 32%,#0c143300 62%,#0c1433d0)}
+#musica{position:fixed;z-index:8;top:14px;right:14px;min-height:44px;padding:0 18px;border-radius:22px;background:#6d0a15e6;font-size:17px;font-weight:600}
+main{position:relative;z-index:2}
+main section{min-height:150svh;position:relative}
+.txt{position:sticky;top:0;height:100svh;padding:76px max(6vw,20px) 60px;display:flex;flex-direction:column;align-items:center;text-align:center;text-shadow:0 2px 18px #0a1030,0 1px 3px #0a1030}
+.txt p{max-width:min(46ch,100%);margin-inline:auto;font-size:clamp(20px,2.4vw,26px)}
+.low .txt,.foto .txt{padding-bottom:clamp(24px,5svh,60px)}
+.low .txt{justify-content:flex-end}
+#giu{margin-top:auto;display:grid;justify-items:center;gap:8px;font-size:18px}
+#giu i{width:2px;height:44px;background:linear-gradient(var(--cream),#fff0);animation:giu 2s infinite;transform-origin:top}
+@keyframes giu{0%{transform:scaleY(0)}60%,100%{transform:scaleY(1)}100%{opacity:0}}
+</style>
+<canvas id="scena" aria-hidden="true"></canvas>
+<div id="velo"></div>
+<button id="musica" aria-pressed="false">Accendi la musica</button>
+
+<main>
+<section><div class="txt"><h1>Buon Natale, Bibi</h1><p>Ho preparato un piccolo viaggio per te.</p><div id="giu">Scorri piano<i></i></div></div></section>
+<section><div class="txt"><h2>Ho chiesto un passaggio a Babbo Natale</h2></div></section>
+<section class="low"><div class="txt"><h2>Tieniti forte, si vola</h2><p>Laggiù c’è un villaggio che ti aspetta.</p></div></section>
+<section class="low"><div class="txt"><h2>Eccoci arrivati</h2><p>Il pupazzo di neve ti saluta, il trenino non si ferma mai.</p></div></section>
+<section class="low"><div class="txt"><h2>E adesso accendiamo l’albero</h2></div></section>
+
+<!-- 3. FOTO -->
+<style>
+.foto .txt{justify-content:flex-end}
+.foto .apri{position:absolute;inset:14% 8% 22%}
+.foto img{display:none}
+.nogl .foto .apri{position:static;margin:auto}
+.nogl .foto img{display:block;max-width:100%;max-height:62svh;border:10px solid #fffaf0;border-bottom-width:34px;rotate:-2deg}
+#zoom{position:fixed;inset:0;z-index:15;border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:#0b1230f2}
+#zoom img{position:absolute;inset:0;margin:auto;max-width:94%;max-height:88%;border-radius:3px}
+#zoom button{position:absolute;right:14px;top:14px;min-height:44px;padding:0 18px;border-radius:22px;background:var(--red);color:var(--cream);font-weight:600;font-size:17px;z-index:1}
+</style>
+<div id="fotografie"></div>
+
+<!-- 4. LETTERA -->
+<style>
+#posta{min-height:120svh}
+#posta .txt{justify-content:space-between;padding-bottom:18px}
+#posta footer{font-size:17px}
+#posta footer button{min-height:44px;text-decoration:underline;text-underline-offset:4px}
+#busta{position:relative;width:min(80vw,440px,70svh);aspect-ratio:1.5;perspective:1200px;filter:drop-shadow(0 24px 30px #0a103099);animation:dondola 5s ease-in-out infinite;transition:translate 1.6s cubic-bezier(.2,.9,.3,1),rotate 1.6s}
+#busta.via{translate:0 -110svh;rotate:-24deg}
+@keyframes dondola{50%{transform:translateY(-10px) rotate(1.2deg)}}
+#busta span{position:absolute;inset:0;display:block}
+.retro{background:#8d0f1b;border-radius:8px}
+#busta .foglio{inset:6% 5% 8%;background:#fff8ea;border-radius:3px;transition:transform 1s .75s cubic-bezier(.3,.8,.3,1)}
+.foglio::after{content:"";position:absolute;inset:16% 12%;background:repeating-linear-gradient(#d9bfa0 0 2px,#0000 2px 20px)}
+.tasca{background:linear-gradient(#c21d2c,#a5121f);clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%);border-radius:8px}
+.piega{background:linear-gradient(#b51826,#8f0f1b);clip-path:polygon(0 100%,50% 40%,100% 100%)}
+#busta .lembo{inset:0 0 38%;background:linear-gradient(#cf2a39,#b31725);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;transition:transform .8s .25s ease-in-out,z-index 0s .6s;z-index:3}
+#busta .sigillo{inset:auto;left:50%;top:60%;width:74px;height:74px;margin:-37px;z-index:4;transition:transform .35s,opacity .35s}
+.aperta .sigillo{transform:scale(1.7) rotate(25deg);opacity:0}
+.aperta .lembo{transform:rotateX(180deg);z-index:0!important}
+.aperta .foglio{transform:translateY(-62%)}
+#lettera{border:0;padding:0;margin:0;background:#0b1230d9;width:100%;height:100%;max-width:none;max-height:none;overflow-y:auto;overflow-anchor:none;overscroll-behavior:contain;color:var(--ink)}
+#lettera::backdrop{background:none}
+#carta{position:relative;width:min(92vw,680px);margin:7svh auto;padding:clamp(34px,7vw,72px) clamp(24px,7vw,72px) 44px;background:#fff8ea;border-radius:4px;box-shadow:0 0 0 10px var(--red),0 0 0 13px var(--gold);font-size:21px;line-height:1.6;transform-origin:50% 0;animation:esce .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes esce{from{transform:translateY(16svh) scale(.8);opacity:0}}
+#carta:focus{outline:0}
+#carta h2{font-size:clamp(42px,8vw,60px);color:var(--red)}
+#carta p{text-wrap:pretty;margin:1em 0 0;white-space:pre-line}
+#carta .firma{font:400 40px/1.2 var(--script);color:var(--red);text-align:right}
+#carta button{display:block;margin:34px auto 0;min-height:48px;padding:0 26px;border-radius:24px;background:var(--red);color:var(--cream);font-weight:600;font-size:18px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<section id="posta"><div class="txt">
+  <div><h2>È arrivata una lettera</h2><p>Tocca il sigillo per aprirla.</p></div>
+  <button id="busta" class="via" aria-label="Apri la lettera">
+    <span class="retro"></span><span class="foglio"></span><span class="tasca"></span><span class="piega"></span><span class="lembo"></span>
+    <span class="sigillo"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 3c8-3 13 4 20 6s14 7 14 15 5 11 3 19-8 11-11 18-11 13-19 12-13 5-21 2-10-10-16-15S3 47 5 39s2-14 8-20S30 6 40 3z" fill="#e3ac4a"/><circle cx="40" cy="39" r="26" fill="#c98a2c"/><circle cx="40" cy="40" r="24.500" fill="#dda241"/><path d="M40 54C22 42 26 28 34 28c4 0 6 4 6 6 0-2 2-6 6-6 8 0 12 14-6 26z" fill="#a86d1c"/></svg></span>
+  </button>
+  <footer>Per Bibi, Natale 2026 <button id="rivedi">Rivedi dall’inizio</button></footer>
+</div></section>
+</main>
+
+<dialog id="lettera" aria-label="La lettera"><div id="carta" tabindex="-1" autofocus>
+<!-- ===== TESTO DELLA LETTERA: sostituire da qui ===== -->
+<h2>Cara Bibi,</h2>
+<p>quest’anno più che mai sento un forte bisogno di scriverti la letterina di rito.</p>
+<p>Se ci fermiamo un secondo e pensiamo a noi un Natale fa, ci rendiamo conto di quanto sia successo quest’anno.</p>
+<p>Sono stati i 365 giorni più difficili per la nostra relazione: abbiamo dovuto affrontare ostacoli più grandi di noi. Alcune difficoltà ci hanno buttato a terra e ci hanno separato, facendoci pensare che la nostra relazione fosse giunta al termine; altre, invece, ci hanno insegnato molto.</p>
+<p>Ho imparato che siamo tanto diversi, nei modi di fare e nei modi di pensare, e questo mi ha insegnato che due persone diverse si possono amare infinitamente.</p>
+<p>Ho imparato che quello che faccio può anche ferirti: non posso renderti sempre felice, non posso proteggerti sempre, ma ho capito che è il pensiero di rendere felice qualcuno a renderlo felice.</p>
+<p>Quest’anno ti ho fatto stare tanto male, e mi dispiace molto, soprattutto perché quello che ti serviva era semplice, ma io non sono stato in grado di dartelo. Questo mi ha insegnato che non ho il totale controllo di me stesso: le emozioni sono forti e difficili da contrastare, alcune volte guidano, altre deviano. Però esiste una costante, che è sempre rimasta, da 8 anni a questa parte: l’amore incondizionato che provo per te. E per costruire qualcosa un assioma ci vuole sempre, perché ti dà il punto di partenza, ti fa pensare che, anche se tutto si perde, si ha quello.</p>
+<p>L’amore che provo per te è il nostro assioma, e rimarrà per sempre, indipendentemente da come andranno le cose.</p>
+<p>L’augurio più grande che posso fare a noi è arrivare al prossimo Natale, guardarci e sorridere, con la consapevolezza di quanto siamo diventati forti.</p>
+<p>Detto questo:</p>
+<p class="firma">Buon Natale,
+amore mio
+Ti amo</p>
+<p class="firma">Bibi</p>
+<!-- ===== a qui ===== -->
+<button id="chiudi">Richiudi la lettera</button>
+</div></dialog>
+<dialog id="zoom" aria-label="Foto ingrandita"><button>Chiudi</button><img alt=""></dialog>
+
+<script src="scritta.js"></script>
+<script src="foto.js"></script>
+<script src="pagina.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="scena.js"></script>
+<script>avvia();</script>
+</body>
+</html>
